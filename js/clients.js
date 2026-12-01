@@ -1,0 +1,10 @@
+Modules.clients={q:'',
+ render(el){el.innerHTML=`<header class="top"><h1>Clientes</h1><div class="row"><input id="q" type="search" placeholder="Pesquisar clientes" value="${esc(this.q)}"><button class="btn primary" id="add">Novo cliente</button></div></header><div id="list"></div>`;
+  $('#q',el).oninput=e=>{this.q=e.target.value;this.list()};$('#add',el).onclick=()=>this.edit();
+  $('#list',el).onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.e?this.edit(+b.dataset.e):this.del(+b.dataset.d)};this.list()},
+ list(){const q=this.q.toLowerCase(),l=DB.clients.filter(c=>[c.name,c.contact,c.serial,c.mode].join(' ').toLowerCase().includes(q));
+  $('#list').innerHTML=l.length?`<table class="tbl"><thead><tr><th>ID</th><th>Empresa</th><th>Contato</th><th>Nº de série</th><th>Atendimento</th><th></th></tr></thead><tbody>${l.map(c=>`<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${esc(c.contact)}</td><td>${esc(c.serial)}</td><td>${c.mode}</td><td class="act"><button class="lnk" data-e="${c.id}">Editar</button><button class="lnk d" data-d="${c.id}">Excluir</button></td></tr>`).join('')}</tbody></table>`:`<p class="empty">${DB.clients.length?'Nenhum cliente encontrado.':'Nenhum cliente cadastrado. Use “Novo cliente” para começar.'}</p>`},
+ edit(id){const c=DB.clients.find(x=>x.id===id);form(c?'Editar cliente':'Novo cliente',[{k:'name',label:'Nome formal da empresa',req:1},{k:'contact',label:'Nome do contato',req:1},{k:'serial',label:'Número de série do equipamento',req:1},{k:'mode',label:'Modalidade de atendimento',type:'select',opts:['Local','Remoto']}],c,v=>{if(c)Object.assign(c,v);else DB.clients.push({id:++DB.seq.client,...v});save();App.render()})},
+ del(id){const n=DB.tickets.filter(t=>t.clientId==id).length+DB.equipment.filter(e=>e.clientId==id).length;
+  if(n)return toast('Cliente possui '+n+' registro(s) de chamados/equipamentos e não pode ser excluído.');
+  if(confirm('Excluir este cliente?')){DB.clients=DB.clients.filter(c=>c.id!==id);save();App.render()}}};
